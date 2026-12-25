@@ -1,12 +1,12 @@
 # Auto-reply: your coding agent answers your texts
 
-`imsgc daemon` watches your conversations. When you text one that has auto-reply switched
+The auto-reply service (`imsgc daemon`) watches your conversations. When you text one that has auto-reply switched
 on, it runs Claude Code or Codex in that conversation's project folder and texts the answer
 back. Nothing is switched on by default.
 
 ## Switching a conversation on
 
-In the companion app, or by hand in `~/.imessage-connector/config.toml`:
+In the app, under **Who answers new messages**, or by hand in `~/.imessage-connector/config.toml`:
 
 ```toml
 mode = "interactive"            # auto-reply needs reading, receiving and sending
@@ -20,12 +20,16 @@ project = "/Users/me/code/app"  # absolute folder the agent works in
 auto_reply = true               # default false
 ```
 
-**Fixed project.** Linking the conversation to a folder (`imsgc link --project P --chat C`,
-or the app's fixed-project switch) pins it: a project-scope binding for that conversation
+**Who answers is not who can see.** *Who can see this conversation* covers the agents you have open.
+Auto-reply is separate: the agent chosen here receives the messages of this conversation in order to
+answer them, even when that setting says Nobody. It reads this conversation only.
+
+**Fixed project.** The app's **Fixed to this folder** switch pins the conversation to a folder: a project-scope binding for that conversation
 wins over `project`, the most recent link first. Without a link, `project` is used.
 
-`imsgc daemon status` lists each conversation where auto-reply was asked for, and either
-what will answer it or, in plain words, why it will not.
+The app shows, for each conversation where auto-reply was asked for, that it is on or, in plain
+words, why it is not answering. From a terminal, `imsgc daemon status` gives the state of the service
+and how many conversations have it, without naming them.
 
 ### How the settings combine
 
@@ -100,19 +104,13 @@ the copy you received — is answered once. `imsg_wait_reply` follows the same r
 
 Only people on the conversation's list of who may ask (`remote.commanders`) start the agent.
 When anyone else writes to a conversation with auto-reply on — or nobody is on the list yet —
-the agent stays silent and writes down who wrote where (never what):
+the agent stays silent and writes down who wrote where (never what). The app shows them under
+**Asking to use your agent**, with **Allow** and **Ignore**.
 
-```bash
-imsgc pair                 # who is waiting
-imsgc pair approve 3fa9c1  # they may ask here from now on
-imsgc pair deny 3fa9c1     # ignore them here, and stop asking
-```
-
-Approving adds them to that conversation in the app's file (`chats.toml`). If your own
-config.toml already lists who may ask there, approving is refused and tells you to add the
+Allowing adds them to that conversation in the app's file (`chats.toml`). If your own
+config.toml already lists who may ask there, allowing is refused and tells you to add the
 number to that list instead: lists in different files must all agree, so the app's file
-cannot add anyone to yours. Nothing is ever approved automatically. The app shows the same
-requests.
+cannot add anyone to yours. Nothing is ever approved automatically.
 
 ## What the agent may do
 
@@ -145,8 +143,8 @@ remembers earlier texts; switching agent or folder starts a new one.
    (`--working-after 0` disables it).
 5. **Reply** through the normal send path: policy, marker, filters, rate limit, audit.
 
-Tuning: `imsgc daemon run --working-after <s> --run-timeout <s> --cooldown <s>`; `install`
-accepts the same flags and bakes them into the service.
+The service takes `--working-after <s>`, `--run-timeout <s>` and `--cooldown <s>`; flags already set on
+an installed service are kept when the app is updated or moved.
 
 ## Decisions
 
@@ -174,12 +172,9 @@ tool set is small, the commander list is mandatory, and the agent is confined to
 
 ## Running it in the background
 
-```
-imsgc daemon install     # launchd user agent, starts at login, restarted if it dies
-imsgc daemon status
-imsgc daemon restart
-imsgc daemon uninstall
-```
+Start it in the app: **Setup → Auto-reply service → Start the service**. It is a launchd user agent:
+it starts at login and is restarted if it dies. Installing it is done by the app only; from a
+terminal, `imsgc daemon status`, `restart` and `uninstall` work.
 
 The service is `~/Library/LaunchAgents/com.connectedmate.imessage-connector.plist`, logging to
 `~/.imessage-connector/logs/daemon.log`. Node and the agent binaries are located at install
@@ -187,18 +182,13 @@ time and written into the service, because launchd has none of your shell's PATH
 functions.
 
 **macOS permissions.** A background service is its own app as far as privacy is concerned:
-the Full Disk Access your terminal has does not carry over. `install` prints the exact `node`
+the Full Disk Access you gave iMessage Connector does not carry over. Setup shows the exact `node`
 path to add under *System Settings → Privacy & Security → Full Disk Access*; the first reply
-then asks to let `node` control Messages. Until then the log and `imsgc daemon status` say
-`Permission denied reading …/chat.db`. If node moves (an upgrade), grant it again and run
-`imsgc daemon install` once more.
+then asks to let `node` control Messages. Leave your terminal out of that list: nothing here needs it. Until then the log and `imsgc daemon status` say
+`Permission denied reading …/chat.db`. If node moves (an upgrade), grant it again, then stop and start
+the service in Setup.
 
 ### Its log
-
-```bash
-imsgc daemon logs            # the last 50 lines
-imsgc daemon logs -n 200 --follow
-```
 
 The log (`~/.imessage-connector/logs/daemon.log`) is rotated once it passes 5 MB; five older
 ones are kept as `daemon.log.1` … `daemon.log.5`. If the service cannot read Messages,
@@ -214,8 +204,7 @@ Every step is in `audit.jsonl` — never a message body, only length and a short
 
 ## Not covered
 
-- Attachments and voice messages are not passed to the agent (text only).
+- Voice notes, PDFs and videos are not passed to the agent, only their names (see Pictures).
 - A message that arrives while the daemon is down for more than 10 minutes is not answered.
 - Session bindings (an interactive Claude Code session linked to a chat) are not resumed:
   answering inside a session you are typing in would race with you.
-- The log file is not rotated.

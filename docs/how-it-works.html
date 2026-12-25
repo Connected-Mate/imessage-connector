@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How it works, step by step — iMessage Connector</title>
+<meta name="description" content="How iMessage Connector is built: the path of a message, the pieces and their real names, who can see what, the checks before each send, what leaves the Mac, the limits.">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://connected-mate.github.io/imessage-connector/how-it-works.html">
+<link rel="alternate" hreflang="fr" href="https://connected-mate.github.io/imessage-connector/fr/comment-ca-marche.html">
+<link rel="alternate" hreflang="en" href="https://connected-mate.github.io/imessage-connector/how-it-works.html">
+<link rel="alternate" hreflang="x-default" href="https://connected-mate.github.io/imessage-connector/how-it-works.html">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="assets/favicon-16.png" sizes="16x16" type="image/png">
+<link rel="icon" href="assets/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="iMessage Connector">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:url" content="https://connected-mate.github.io/imessage-connector/how-it-works.html">
+<meta property="og:title" content="How it works, step by step — iMessage Connector">
+<meta property="og:description" content="How iMessage Connector is built: the path of a message, the pieces and their real names, who can see what, the checks before each send, what leaves the Mac, the limits.">
+<meta property="og:image" content="https://connected-mate.github.io/imessage-connector/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="iMessage Connector: “Your agent texts on iMessage”, with the setup prompt to copy into your coding agent">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How it works, step by step — iMessage Connector">
+<meta name="twitter:description" content="How iMessage Connector is built: the path of a message, the pieces and their real names, who can see what, the checks before each send, what leaves the Mac, the limits.">
+<meta name="twitter:image" content="https://connected-mate.github.io/imessage-connector/assets/og.jpg">
+<link rel="preload" href="assets/fonts/archivo-black.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/archivo-black-expanded-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>
+document.documentElement.classList.replace('no-js', 'js');
+try {
+  var pick = localStorage.getItem('imessage-connector-lang');
+  if (!pick && !/^en/i.test(navigator.language || '')) { pick = 'fr'; localStorage.setItem('imessage-connector-lang', pick); }
+  if (pick === 'fr') location.replace('fr/comment-ca-marche.html' + location.search + location.hash);
+} catch (e) {}
+</script>
+<meta name="theme-color" content="#f2f2f2">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "iMessage Connector",
+      "item": "https://connected-mate.github.io/imessage-connector/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "How it works",
+      "item": "https://connected-mate.github.io/imessage-connector/more.html"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "How it works, step by step",
+      "item": "https://connected-mate.github.io/imessage-connector/how-it-works.html"
+    }
+  ]
+}
+</script>
+</head>
+<body class="more how">
+<a class="skip" href="#content">Skip to content</a>
+<nav class="chrome chrome--lang" aria-label="Language"><span aria-current="true">EN</span> <a href="fr/comment-ca-marche.html" hreflang="fr" lang="fr" data-lang="fr" aria-label="Lire en français">FR</a></nav>
+<a class="back" href="more.html"><span aria-hidden="true">←</span> Uses, setup, FAQ</a>
+<main class="page" id="content">
+<h1>How it works</h1>
+<p class="lead">iMessage Connector is an app on your Mac. It stands between your coding agents and Messages. A conversation goes only to the agent you picked.</p>
+
+<section aria-labelledby="path">
+<h2 class="sr-only" id="path">The path of a message</h2>
+<div class="flow" aria-hidden="true">
+  <div class="node" data-n="contact"><span class="ico ico--p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6.5" y="2.5" width="11" height="19" rx="2.8"/><path d="M10.5 5h3" stroke-linecap="round"/></svg></span><span>Your contact<small>their phone</small></span></div><div class="link" data-l="0"><i></i></div>
+  <div class="hmac panel"><b>Your Mac</b>
+    <div class="node" data-n="messages"><span class="ico"><picture><source srcset="assets/icons/messages-256.webp" type="image/webp"><img src="assets/icons/messages-256.png" alt="" width="76" height="76" decoding="async"></picture></span><span>Messages<small>Apple’s app</small></span></div><div class="link" data-l="1"><i></i></div><div class="node" data-n="connector"><span class="ico"><picture><source srcset="assets/logo-256.webp" type="image/webp"><img src="assets/logo-256.png" alt="" width="76" height="76" decoding="async"></picture></span><span>iMessage Connector<small>the gatekeeper</small></span></div>
+    <div class="fan"><div class="agent"><div class="link" data-l="a0"><i></i></div><div class="node" data-n="a0"><span class="ico"><picture><source srcset="assets/icons/tile/claude-code.webp" type="image/webp"><img src="assets/icons/tile/claude-code.png" alt="" width="76" height="76" decoding="async"></picture></span><span>Claude Code<small>“Website” session</small><em>picked</em></span></div></div><div class="agent agent--no"><div class="link" data-l="a1"><i></i></div><div class="node" data-n="a1"><span class="ico"><picture><source srcset="assets/icons/tile/claude-code.webp" type="image/webp"><img src="assets/icons/tile/claude-code.png" alt="" width="76" height="76" decoding="async"></picture><b class="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.6"/><path d="M8.2 10.5V7.6a3.8 3.8 0 0 1 7.6 0v2.9"/></svg></b></span><span>Claude Code<small>another session</small><em>not picked</em></span></div></div><div class="agent agent--no"><div class="link" data-l="a2"><i></i></div><div class="node" data-n="a2"><span class="ico"><picture><source srcset="assets/icons/tile/codex.webp" type="image/webp"><img src="assets/icons/tile/codex.png" alt="" width="76" height="76" decoding="async"></picture><b class="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.6"/><path d="M8.2 10.5V7.6a3.8 3.8 0 0 1 7.6 0v2.9"/></svg></b></span><span>Codex<small>another project</small><em>not picked</em></span></div></div></div>
+  </div>
+  <div class="link" data-l="3"><i></i></div><div class="node" data-n="model"><span class="ico ico--p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 18.5a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 11a3.8 3.8 0 0 1-.6 7.5z"/></svg></span><span>The agent’s model<small>online</small></span></div>
+</div>
+<ol class="hsteps" data-steps><li data-on="contact messages" data-links="0:fwd"><h3>A message arrives</h3><p>Messages receives it and files it in its history, as usual.</p><p class="tech">The file: <code>chat.db (SQLite database)</code></p></li><li data-on="a0 a1 a2 connector" data-links="a0:rev a1:rev a2:rev"><h3>Agents ask to read</h3><p>Three agents are open and ask for the conversation. Each request goes to the app, which decides.</p><p class="tech">The tool they call: <code>imsg_read</code></p></li><li data-on="messages connector a0" data-links="1:fwd a0:fwd a1:stop a2:stop"><h3>The app checks who asks</h3><p>Only the agent you picked gets the messages. The others get a refusal that does not even say whether the conversation exists.</p><p class="tech">The access: <code>SQLite, read-only</code></p></li><li data-on="a0 model" data-links="3:fwd"><h3>The agent writes</h3><p>It passes what it read to its model, which is usually online and drafts a reply.</p><p class="tech">The trip: <code>agent ⇄ model</code></p></li><li data-on="a0 connector" data-links="a0:rev"><h3>The app checks the reply</h3><p>The agent asks to send. The app goes through your rules one by one before accepting.</p><p class="tech">The tool it calls: <code>imsg_send</code></p></li><li data-on="connector messages contact" data-links="1:rev 0:rev"><h3>Messages sends</h3><p>The app hands the reply to Messages, which sends it with your account.</p><p class="tech">The command: <code>osascript (AppleScript)</code></p></li></ol>
+<div class="say panel" data-say data-play="Play" data-pause="Pause" hidden><p data-txt></p><p class="tech" data-tech></p><button type="button" data-toggle>Pause</button></div>
+</section>
+
+<section aria-labelledby="pieces"><h2 id="pieces">The pieces</h2>
+<dl class="parts panel"><div><dt>The history</dt><dd>The file where Messages keeps your conversations. The connector opens it for reading only: it cannot change it.</dd><dd><code>~/Library/Messages/chat.db</code></dd></div><div><dt>The app</dt><dd>The gatekeeper. It starts a small program, the broker, which receives every request. macOS lets it read the history because you gave the app Full Disk Access.</dd><dd><code>iMessage Connector.app</code><br><code>imsgc broker (Node.js)</code></dd></div><div><dt>The relay</dt><dd>A small program each agent starts. It speaks MCP, the common language agents use to call tools. It passes requests to the app and never opens the history itself.</dd><dd><code>iMessage Connector.app/…/cli/dist/index.js</code><br><code>MCP over stdio</code></dd></div><div><dt>The private line</dt><dd>The channel between the relay and the app. It is a file on your Mac, not a network connection, and it is reserved to your user account.</dd><dd><code>~/.imessage-connector/broker.sock</code><br><code>Unix socket, mode 0600</code></dd></div><div><dt>Your rules</dt><dd>Which conversations, for which agents, with which rights. The files add up, and each one can only tighten the others.</dd><dd><code>~/.imessage-connector/config.toml</code><br><code>~/.imessage-connector/chats.toml</code></dd></div><div><dt>The log</dt><dd>Every decision is noted, with the agent’s name, never the text of the messages. A line removed from the middle shows.</dd><dd><code>~/.imessage-connector/audit.jsonl</code><br><code>imsgc audit</code></dd></div></dl></section>
+
+<section aria-labelledby="who"><h2 id="who">Who can see what</h2>
+<p class="note note--top">You choose for each conversation, in the app. A change applies from the agent’s next request.</p>
+<ul class="checks who"><li class="panel"><span class="who__i" aria-hidden="true"><span class="ico ico--p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.6"/><path d="M8.2 10.5V7.6a3.8 3.8 0 0 1 7.6 0v2.9"/></svg></span></span><b>Nobody</b>The starting point. A conversation stays closed until you say otherwise.</li><li class="panel"><span class="who__i" aria-hidden="true"><span class="ico"><picture><source srcset="assets/icons/tile/claude-code.webp" type="image/webp"><img src="assets/icons/tile/claude-code.png" alt="" width="76" height="76" decoding="async"></picture></span></span><b>Only the agents you pick</b>One Claude Code session, or all the sessions of one agent in a project folder.</li><li class="panel"><span class="who__i" aria-hidden="true"><span class="ico"><picture><source srcset="assets/icons/tile/claude-code.webp" type="image/webp"><img src="assets/icons/tile/claude-code.png" alt="" width="76" height="76" decoding="async"></picture></span><span class="ico"><picture><source srcset="assets/icons/tile/codex.webp" type="image/webp"><img src="assets/icons/tile/codex.png" alt="" width="76" height="76" decoding="async"></picture></span><span class="ico"><picture><source srcset="assets/icons/tile/opencode.webp" type="image/webp"><img src="assets/icons/tile/opencode.png" alt="" width="76" height="76" decoding="async"></picture></span></span><b>Every agent</b>Any agent connected to iMessage Connector on this Mac, now and later.</li></ul>
+<p class="note">An agent that was not picked does not see the conversation in its lists or searches: no name, no number, no preview.</p>
+<h3 class="h3">How a session is recognised</h3>
+<dl class="parts panel"><div><dt>The app looks for itself</dt><dd>The relay gives its process number, the number macOS assigns to each running program. From there the app works its way up to the agent that started it.</dd><dd><code>ps, lsof</code></dd></div><div><dt>Claude Code: by session</dt><dd>Claude Code keeps a small file for each open session, with its name and its identifier. The app shows you the name and keeps the identifier: renaming a session changes nothing, but a new session is not covered until you pick it.</dd><dd><code>~/.claude/sessions/&lt;pid&gt;.json</code></dd></div><div><dt>Codex and others: by folder</dt><dd>They give no session identifier the app can trust. So you pick a project folder, and it covers every session of that agent in that folder and the folders inside it.</dd><dd><code>project = &quot;/path/to/project&quot;</code></dd></div></dl>
+<p class="note">What your choice looks like in the rules file:</p>
+<pre class="panel" tabindex="0" role="region" aria-label="What your choice looks like in the rules file:"><code>[chat.&quot;&lt;conversation&gt;&quot;]
+visible_to = [
+  { client = &quot;claude&quot;, session = &quot;&lt;identifier&gt;&quot;, label = &quot;Website&quot; },
+]</code></pre></section>
+
+<section aria-labelledby="checks"><h2 id="checks">Before each send</h2>
+<ol class="checks checks--lit"><li class="panel" style="--n:0"><b>The agent</b>Did you pick it for this conversation?</li><li class="panel" style="--n:1"><b>The rights</b>Is it allowed to write here, and not only to read?</li><li class="panel" style="--n:2"><b>The time</b>Are we outside the quiet hours you set?</li><li class="panel" style="--n:3"><b>The pace</b>Are we under 3 messages a minute and 20 an hour in this conversation? You can change these starting values.</li><li class="panel" style="--n:4"><b>The content</b>Is it free of any text you banned?</li><li class="panel" style="--n:5"><b>Your OK</b>For the first message in a conversation, the agent gets a draft to show you, not a sent message.</li></ol>
+<p class="note">A single “no”, and the message does not go. Only an end-of-job notice can wait for the quiet hours to end.</p></section>
+
+<section aria-labelledby="out"><h2 id="out">What leaves the Mac</h2>
+<div class="two"><div class="panel"><h3>Stays on the Mac</h3><ul><li>Your history, except what an agent reads</li><li>Your rules</li><li>The log</li><li>The list of connected agents</li></ul></div><div class="panel out"><h3>Leaves the Mac</h3><ul><li>The messages an agent reads: they go to its model, usually online</li><li>The reply: it goes through Messages, with your account</li></ul></div></div>
+<p class="note">iMessage Connector has no server of its own.</p></section>
+
+<section aria-labelledby="limits"><h2 id="limits">The honest limits</h2>
+<dl class="parts parts--2 panel"><div><dt>It guards its own door</dt><dd>These rules cover agents that go through the connector. An agent free to run any command on your Mac could edit the rules files or pass itself off as another session.</dd></div><div><dt>Check your terminal</dt><dd>If Terminal has Full Disk Access, an agent running in it can open the history without the connector. iMessage Connector no longer needs that permission there: turn it off, unless something else you use needs it.</dd></div><div><dt>What is read is read</dt><dd>Once an agent has a message, the connector no longer controls what it does with it. Closing the conversation stops the next reads, not the past ones.</dd></div><div><dt>Answering on its own is a separate setting</dt><dd>“Who can see it” covers the agents you have open. If you switch on “Answer on its own”, the agent chosen under “Who answers new messages” receives that conversation’s messages, even if nobody else can see it.</dd></div><div><dt>The log can be deleted</dt><dd>A line removed from the middle shows. Deleting the whole file cannot be prevented.</dd></div></dl>
+<p class="links note"><a href="more.html#cannot">What it cannot do</a><span aria-hidden="true"> · </span><a href="https://github.com/Connected-Mate/imessage-connector/blob/main/docs/THREAT-MODEL.md" rel="noopener">Threat model</a><span aria-hidden="true"> · </span><a href="https://github.com/Connected-Mate/imessage-connector/blob/main/AGENT-SETUP.md" rel="noopener">Agent setup guide</a></p></section>
+
+  <footer class="fine">
+    <p><a href="./">← Front page</a><span aria-hidden="true"> · </span><a href="https://connectedmate.com/en/legal/">Legal</a><span aria-hidden="true"> · </span><a href="#content">Back to top ↑</a></p>
+    <p>iMessage, Messages and the app icons shown are trademarks of their owners, used only to identify compatible tools.</p>
+  </footer>
+</main>
+<script src="site.js" defer></script>
+<script src="how.js" defer></script>
+</body>
+</html>

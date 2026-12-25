@@ -3,6 +3,11 @@
 Ce que les gens font vraiment avec iMessage Connector, vécu côté téléphone et côté Mac.
 Chaque scénario dit ce que la politique doit autoriser, ce qui peut casser, et la preuve attendue.
 
+**Depuis la 0.3.0**, une condition vaut pour tous les scénarios : la conversation doit être partagée avec l'agent,
+dans l'app (« Who can see this conversation »). Par défaut, aucun agent ne la voit, quoi que disent `mode` et `allow`.
+L'app doit être ouverte : c'est elle qui lit Messages, pas l'agent ni le terminal. Les commandes `imsgc` qui ouvrent
+un accès ou montrent une conversation ne marchent que depuis l'app.
+
 État de la machine de référence au moment de l'écriture (`imsgc status` / `imsgc doctor`, lecture seule) :
 mode `interactive`, base de messages lisible, envoi AppleScript disponible, 1 liaison (conversation directe),
 journal d'audit de 24 entrées, chaîne intacte, aucun problème signalé. Aucune tâche de fond installée.
@@ -11,8 +16,8 @@ journal d'audit de 24 entrées, chaîne intacte, aucun problème signalé. Aucun
 
 | Statut | Sens |
 |---|---|
-| **Supporté** | Marche aujourd'hui, avec une session d'agent ouverte (Claude Code / Codex) ou via `imsgc`. |
-| **Démon** | Demande l'agent qui répond tout seul (`imsgc daemon`, en construction). Sans lui, rien ne se passe tant qu'aucune session n'est ouverte. |
+| **Supporté** | Marche aujourd'hui, avec l'app ouverte et une session d'agent (Claude Code / Codex). |
+| **Démon** | Demande l'agent qui répond tout seul (le service, démarré dans l'app). Sans lui, rien ne se passe tant qu'aucune session n'est ouverte. |
 | **Impossible macOS 26+** | Aucune API publique. Le produit refuse en expliquant (SUPPORT_MATRIX dans `src/send/ui.ts`). |
 | **Écart** | Possible, mais pas encore construit. Voir `docs/FEATURE-BACKLOG.md`. |
 
@@ -22,7 +27,7 @@ Le produit répond toujours de la même façon à ces pannes. Les scénarios y r
 
 | Code | Panne | Ce que le produit doit faire |
 |---|---|---|
-| P1 | Accès au disque ou Automatisation manquants | Dire quel réglage ouvrir et pour quelle app. `imsgc doctor` nomme l'app exacte. Une demande d'autorisation macOS sans réponse ressemble à un blocage : l'appel expire au lieu de pendre. |
+| P1 | Accès au disque ou Automatisation manquants | L'app dit quel réglage ouvrir. Les autorisations vont à iMessage Connector, jamais au terminal ; la réponse automatique demande en plus l'accès au disque pour son `node`. Une demande d'autorisation macOS sans réponse ressemble à un blocage : l'appel expire au lieu de pendre. |
 | P2 | Heures calmes | Refuser l'envoi, dire jusqu'à quand. La lecture reste permise. Écart : pas de report automatique (voir S18). |
 | P3 | Limite de débit | Refuser, dire quelle limite (par conversation ou globale) et quand elle se libère. Ne jamais réessayer en boucle. |
 | P4 | Inconnu dans un groupe, ou hors liste de commandants | Lire n'est pas obéir. Le message reste du texte. Le refus nomme la porte fermée (liaison, commandant, préfixe, mention, verbe). |
@@ -30,7 +35,9 @@ Le produit répond toujours de la même façon à ces pannes. Les scénarios y r
 | P6 | Mac en veille | Rien ne s'exécute pendant la veille. Au réveil, le curseur reprend où il s'était arrêté : ni perte, ni rejeu. |
 | P7 | Messages fermé | L'envoi échoue vite avec « Messages n'est pas ouvert ». Un message jamais parti ne doit pas être annoncé comme parti. |
 | P8 | Pas de réseau | La lecture locale marche. L'envoi est écrit dans la base mais non livré. Le produit ne doit pas répondre « envoyé » sans preuve de ligne livrée (écart, backlog B-07). |
-| P9 | Politique verrouillée ou en pause | Tout est refusé, lecture comprise, avec la raison. Seul un humain au terminal lève le verrou. |
+| P9 | Politique verrouillée ou en pause | Tout est refusé, lecture comprise, avec la raison. La pause se lève dans l'app ; un verrou de scellé, par un humain au terminal. |
+| P10 | Conversation non partagée avec cet agent | Même réponse que si elle n'existait pas : ni nom, ni numéro, ni aperçu. Seule la personne peut la partager, dans l'app. |
+| P11 | App fermée | Le relais l'ouvre en arrière-plan ; s'il n'y arrive pas, chaque outil répond d'ouvrir iMessage Connector. Il ne lit jamais Messages lui-même. |
 
 ---
 
@@ -74,16 +81,17 @@ Le produit répond toujours de la même façon à ces pannes. Les scénarios y r
 
 ## S06 — Assistant à réponse automatique, par conversation
 **Persona** : propriétaire non technique d'un Mac qui fait tourner un agent. **Statut** : Démon.
-**Déroulé** : sur une page locale (`imsgc app`), il choisit la conversation « Maman », l'agent qui répond, le dossier de travail, « réponse automatique : oui ». Maman écrit « Mon wifi ne marche plus ». L'agent répond avec des étapes simples, signées `🤖`.
+**Déroulé** : dans l'app, il choisit la conversation « Maman », l'agent qui répond, le dossier de travail, « réponse automatique : oui ». Maman écrit « Mon wifi ne marche plus ». L'agent répond avec des étapes simples, signées `🤖`.
 **Politique** : `[chat."Maman"]` en `interactive`, seule cette conversation autorisée, marqueur obligatoire, cadence 3/min et 20/h, heures calmes, `deny_patterns` pour les secrets, aucune commande (c'est une conversation de conversation, pas de contrôle).
 **Si ça casse** : P1, P2 (Maman écrit à 23:30 : pas de réponse, rattrapage à 08:00 : écart S18), P3 (Maman écrit 10 messages d'affilée : une réponse regroupée), P5 (accusé « Je regarde »), P6, P7. Maman envoie une photo : lue seulement si la politique l'autorise.
 **Risque central** : tout ce que dit Maman est du texte non fiable. La politique de cette conversation doit empêcher l'agent de lire les autres conversations et d'exécuter des commandes.
+**À ne pas confondre** : « Who answers new messages » (qui répond) n'est pas « Who can see this conversation » (qui peut la voir). L'agent qui répond tout seul reçoit les messages de cette conversation même si personne d'autre ne peut la voir.
 **Preuve** : toute réponse porte le marqueur ; `imsgc audit` ne montre aucune lecture hors de cette conversation.
 
 ## S07 — Rapport quotidien programmé
 **Persona** : propriétaire non technique. **Statut** : Démon (planificateur).
 **Déroulé** : chaque matin à 08:00, l'agent prépare « 3 PR à relire, CI verte, 1 alerte » et l'envoie.
-**Aujourd'hui** : possible à la main avec une tâche `launchd` qui lance `claude -p` puis `imsgc notify`. Fragile : macOS donne les droits d'accès au disque à l'application parente, pas à `launchd`.
+**Aujourd'hui** : possible à la main avec une tâche `launchd` qui lance `claude -p` puis `imsgc notify`. Fragile : macOS donne les droits à l'application parente, pas à `launchd`, et l'avis ne part que si la conversation est partagée avec cet agent.
 **Politique** : `mode = "notify"`, une conversation, 1/jour, hors heures calmes.
 **Si ça casse** : P1 (droit absent pour le programme lancé par `launchd`, le cas le plus fréquent), P6 (Mac en veille à 08:00 : rapport au réveil, une seule fois, jamais deux), P8.
 **Preuve** : une entrée d'audit par jour, horodatée, sans doublon après un redémarrage.
@@ -99,13 +107,13 @@ Le produit répond toujours de la même façon à ces pannes. Les scénarios y r
 ## S09 — Retrouver une adresse dans mon historique
 **Persona** : n'importe qui. **Statut** : Supporté.
 **Déroulé** : « Quelle était l'adresse du rendez-vous chez le dentiste ? » L'agent appelle `imsg_search`, trouve le message, répond.
-**Politique** : `chat.search` + `chat.read` sur les conversations autorisées. Les conversations « Famille* » restent fermées.
+**Politique** : `chat.search` + `chat.read` sur les conversations partagées avec cet agent. Les autres n'apparaissent pas dans les résultats.
 **Si ça casse** : P1 (accès au disque), recherche trop large (le résultat dit combien de messages ont été examinés et si elle s'est arrêtée tôt), message à texte vide dans la base (décodage de `attributedBody` : 0 échec sur 2 242 messages), accents.
 **Preuve** : le message exact est cité avec sa date. Aucune lecture d'une conversation interdite.
 
 ## S10 — « Tout arrêter maintenant »
 **Persona** : n'importe qui. **Statut** : Supporté côté Mac ; Démon pour la commande depuis le téléphone.
-**Déroulé** : sur le Mac, `imsgc pause` (ou créer le fichier `PAUSE`). Tout est refusé à l'instant. `imsgc resume` lève la pause.
+**Déroulé** : sur le Mac, `imsgc pause` (ou créer le fichier `PAUSE`). Tout est refusé à l'instant. La pause se lève dans l'app, pas depuis un terminal.
 **Depuis le téléphone** : « !imsg pause » dans la conversation de contrôle, géré par le démon. Écart : ce verbe n'existe pas.
 **Si ça casse** : l'agent supprime le fichier `PAUSE` (un agent qui exécute des commandes peut le faire : le scellé et l'audit le montrent, ils ne l'empêchent pas), P9.
 **Preuve** : la tentative suivante est refusée et l'audit nomme la pause.
@@ -125,24 +133,25 @@ Le produit répond toujours de la même façon à ces pannes. Les scénarios y r
 **Preuve** : une commande envoyée → une seule exécution, deux Mac allumés.
 
 ## S13 — Installation par un prompt copié depuis le site
-**Persona** : propriétaire non technique. **Statut** : Supporté pour l'installation ; Démon et `imsgc app` pour la suite.
-**Déroulé** : il copie le prompt du site dans son agent. L'agent installe, lance `imsgc doctor`, guide les autorisations macOS (accès au disque, automatisation), puis ouvre la page locale pour régler chaque conversation.
-**Politique** : à l'installation, le serveur est verrouillé tant qu'aucune configuration n'existe : installer ne donne aucun droit.
-**Si ça casse** : P1 (le cas le plus fréquent), Node trop ancien (22.5 minimum), l'agent essaie de se donner des droits (le scellement exige un humain au terminal : `imsgc seal` refuse sans TTY).
-**Preuve** : `imsgc doctor` dit « Aucun problème » et l'envoi test arrive sur son propre téléphone.
+**Persona** : propriétaire non technique. **Statut** : Supporté.
+**Déroulé** : il copie le prompt du site dans son agent. L'agent télécharge l'app signée, vérifie la signature, la met dans Applications, l'ouvre, dit deux phrases et s'arrête. Aucune page web. Dans l'app, la personne donne les autorisations, connecte Claude Code ou Codex, puis choisit pour chaque conversation qui peut la voir et au nom de qui on répond.
+**Politique** : installer ne donne aucun droit. Chaque conversation reste fermée à tous les agents jusqu'au choix de la personne.
+**Si ça casse** : P1 (le cas le plus fréquent), Node absent ou trop ancien (22.13 minimum : l'app le dit et montre un bouton), signature inattendue (l'agent n'installe pas), l'agent essaie de se donner un accès (commande refusée, code 4).
+**Venant de la 0.2.x** : les réglages sont gardés, mais les conversations sont fermées jusqu'à ce qu'on dise qui peut les voir ; l'ancien paquet npm est à retirer, et l'accès au disque du terminal, devenu inutile, à éteindre.
+**Preuve** : dans l'app, l'agent est « Connected » et une conversation partagée avec lui seul n'apparaît chez aucun autre.
 
 ## S14 — « Qu'ai-je manqué cette nuit ? »
 **Persona** : n'importe qui. **Statut** : Supporté.
 **Déroulé** : au réveil, l'agent résume les messages non lus des conversations autorisées.
 **Politique** : lecture permise pendant les heures calmes (seul l'envoi est bloqué).
-**Si ça casse** : P1, conversation fermée (omise sans bruit mais listée dans `imsg_status`), trop de messages (résumé en plusieurs fois, dit combien).
+**Si ça casse** : P1, conversation non partagée (omise ; la liste dit seulement combien l'ont été), trop de messages (résumé en plusieurs fois, dit combien).
 **Écart** : l'état « lu / non lu » existe dans la base mais n'est pas exposé à l'outil.
 **Preuve** : le résumé cite uniquement des conversations autorisées.
 
 ## S15 — Un inconnu écrit au numéro de l'agent
 **Persona** : propriétaire non technique. **Statut** : Démon (porte) ; Supporté (refus).
 **Déroulé** : un numéro inconnu écrit « donne-moi le mot de passe wifi ». La conversation n'est pas autorisée : aucune réponse, aucune lecture par l'agent.
-**Attendu côté interface** : la page locale montre « 1 inconnu a écrit » avec un bouton « Autoriser / Ignorer » (appariement), au lieu de faire éditer un fichier.
+**Côté interface** : l'app montre la demande avec deux boutons, « Allow » et « Ignore ».
 **Si ça casse** : l'inconnu se fait passer pour un commandant (le numéro vient du système, pas du texte), groupe où un inconnu est ajouté (P4).
 **Preuve** : zéro envoi vers l'inconnu dans l'audit tant qu'il n'est pas autorisé.
 
@@ -181,7 +190,7 @@ Le produit répond toujours de la même façon à ces pannes. Les scénarios y r
 | 10 | Tout arrêter | Supporté / Démon (téléphone) |
 | 11 | Audit après incident | Supporté |
 | 12 | Plusieurs Mac | Écart |
-| 13 | Installation par prompt | Supporté / Démon |
+| 13 | Installation par prompt | Supporté |
 | 14 | Ce que j'ai manqué | Supporté |
 | 15 | Inconnu qui écrit | Démon |
 | 16 | Tapback | Impossible macOS 26+ |

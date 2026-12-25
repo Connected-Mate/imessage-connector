@@ -3,9 +3,45 @@
 Worked configurations, and the reasoning behind each. Every file below goes in
 `~/.imessage-connector/config.toml` unless it says otherwise.
 
+You do not need any of this to choose who can see a conversation: the app does that, and writes it to
+`~/.imessage-connector/chats.toml`. **A conversation nobody chose is visible to no agent**, whatever
+`mode` and `allow` say. The recipes below set what may be done in the conversations you share.
+
 The rule that makes all of this safe to copy: **layers only narrow.** You can paste a stricter
 fragment anywhere without checking what else is in force — it can tighten the result and never
 loosen it.
+
+---
+
+## Who can see a conversation
+
+`visible_to` says which agents may see a conversation. It goes under `[chat."…"]`, or at the top of
+the file for every conversation:
+
+```toml
+[chat."Ship Room"]
+visible_to = [
+  { client = "claude", session = "<session id>", label = "Website" },  # one Claude Code session
+  { client = "codex", project = "/Users/me/code/api" },                # any Codex in this folder or below
+]
+
+[chat."Maman"]
+visible_to = "nobody"     # the same as not writing it, but no other file can open it
+```
+
+- `"nobody"`, `"everyone"`, or a list. Each entry needs a `client` and a `session` or a `project`; one
+  with neither is an error, because it would mean every session of that agent.
+- `client` is `"claude"`, `"codex"` or `"other"`. Only Claude Code has a session identifier the
+  connector trusts: pick the others by `project`.
+- To open a conversation, a number has to be written in full, with its country code. A shorter
+  spelling can only close.
+- `label` is only what you see in the app.
+- Files combine by narrowing, like everything else: `"nobody"` beats a list, a list beats
+  `"everyone"`, and two lists keep only what both contain. So a top-level `visible_to = "nobody"` here
+  closes every conversation, including those you shared in the app.
+- A project's checked-in config can only narrow. It can never share a conversation.
+
+The change applies to the agent's next request.
 
 ---
 
@@ -101,7 +137,7 @@ Four gates have to pass before a message counts as an instruction. `commands` is
 setting even when the others feel like enough: it turns "the agent does what the text says"
 into "the agent does one of four things".
 
-Bind the conversation for control from the agent:
+Share the conversation with the agent in the app, then have the agent bind it for control:
 
 ```
 imsg_bind { "chat": "+33600000000", "purpose": "control" }
@@ -202,7 +238,8 @@ quiet_hours = ["23:00-07:00"]
 ```
 
 ```bash
-imsgc seal      # from a terminal; it refuses when input is piped
+# from a terminal; it refuses when input is piped
+node "/Applications/iMessage Connector.app/Contents/Resources/cli/dist/cli.js" seal
 ```
 
 Any edit to that file now puts the server in lockdown until you seal it again. Note what
@@ -254,3 +291,6 @@ imsg_send refused: This conversation is on the deny list.
 
 That attribution is worth reading before editing a file. Because layers narrow, editing the
 *wrong* one changes nothing at all — the restriction is still coming from somewhere else.
+
+A conversation that is not shared with the agent says so, and nothing else: the same answer as for a
+conversation that does not exist. Sharing it is done in the app, not by editing `mode` or `allow`.

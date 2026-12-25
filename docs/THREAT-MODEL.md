@@ -5,8 +5,8 @@ protections match your situation rather than trusting a claim.
 
 ## The setting
 
-An agent runs on your Mac as you. It can read your files, run commands, and — with iMessage Connector —
-message people. It is not malicious, but it is fallible, it acts on text from other people,
+Several agents may run on your Mac, as you. Each can read your files, run commands, and — with
+iMessage Connector — read conversations and message people. It is not malicious, but it is fallible, it acts on text from other people,
 and it retries when things fail. It also has your privileges: **anything you can do, it can
 do.** No design here can change that, so the question is only what it takes to *notice* and
 what it takes to *stop*.
@@ -20,7 +20,37 @@ Three actors worth separating:
 - **A hostile agent.** Actively trying to get past the rules. Realistically indistinguishable
   from an attacker who already has your shell.
 
+## How requests travel
+
+Since 0.3.0 an agent never opens the Messages database through the connector. It starts a relay
+(`dist/index.js`) that only passes bytes to the **broker**, a process the Mac app runs with the app's
+own Full Disk Access, over a Unix socket (`~/.imessage-connector/broker.sock`, mode `0600` in a
+`0700` folder). The broker works out who is asking, applies the policy, and answers. If the broker is
+not there, the relay answers every tool call with "open iMessage Connector"; it never reads Messages
+itself.
+
 ## Defended
+
+### An agent you did not pick reading a conversation
+
+Every conversation is visible to nobody until you choose, in the app: nobody, only the agents you
+pick, or every agent. The check is made on every request that names a conversation, before any other
+rule can allow it, and lists, searches, attachments and status leave out what the agent may not see:
+no name, no number, no preview. A conversation that is not shared and one that does not exist get the
+same answer. The choice lives in `visible_to` and merges like everything else, by narrowing: no
+project file can open a conversation to an agent.
+
+The broker identifies the agent itself: it takes the process number the relay gives, walks up the
+process tree to the agent, and for Claude Code reads which session that process is. A session is
+recognised by its identifier, not its name. Codex and other agents offer no session identifier worth
+trusting, so they can only be picked by project folder, which covers every session of that agent in
+that folder.
+
+### An agent opening its own access from the command line
+
+The commands that open access or show conversations run only when the Mac app started them: a parent
+process must be the app, with its signature. Typed in a terminal, or run by an agent, they do
+nothing and exit with status 4. Installing the app, or registering it with an agent, shares nothing.
 
 ### Messaging the wrong person, or too many people
 
@@ -75,8 +105,9 @@ realistic version of this, and it is detected.
 
 ### Installing the server granting anything
 
-With no `~/.imessage-connector/config.toml` the server is in lockdown and refuses everything, including
-reads. Adding iMessage Connector to an MCP client does not, by itself, let it message anyone.
+With no `~/.imessage-connector/config.toml` everything is refused, including reads. With one, each
+conversation still has to be shared. Connecting Claude Code or Codex does not, by itself, let it see
+or message anyone.
 
 ### Command injection through a message body
 
@@ -93,12 +124,27 @@ rate-limit state are all written `0600`.
 
 ## Defended only up to a point
 
+### An agent with an unrestricted shell
+
+**Who can see what governs agents that go through the connector.** An agent running as you, with a
+shell nobody restricts, has other ways:
+
+- edit the settings files (a policy sealed with `--system` limits that, see below);
+- pass itself off as another session, by giving the relay's opening line a process number that is
+  not its own;
+- read `~/Library/Messages/chat.db` directly, **if its terminal or editor has Full Disk Access**.
+
+The last one is the easiest to close. Versions before 0.3.0 needed Full Disk Access for the terminal;
+this one does not. Turn it off in System Settings → Privacy & Security → Full Disk Access, unless
+something else you use needs it. macOS then refuses the database to anything started from that
+terminal. The auto-reply service, if you use it, needs that permission for its own `node`; grant it
+only if you want auto-reply.
+
 ### A determined agent editing its own policy
 
 Every config file is writable by the agent. Sealing raises the cost: the sealed policy is
 pinned by a SHA-256 in a separate lock, and a mismatch means lockdown until a human re-seals
-from a terminal. `imsgc seal` refuses without a TTY, and the MCP server exposes no
-configuration-writing tool.
+from a terminal. `imsgc seal` refuses without a TTY, and no MCP tool writes a permission.
 
 **The plain seal is a tripwire.** Its hash is not secret: an agent with a shell can rewrite
 the sealed file *and* recompute the lock, or delete both, and carry on with looser rules. It
@@ -124,8 +170,13 @@ removed — though an audit log that suddenly starts at entry 1 is itself a sign
 
 ## Not defended
 
-- **Anything you could not already do.** iMessage Connector reads what the logged-in user can read. It
-  adds no privilege.
+- **Anything you could not already do.** iMessage Connector reads what the logged-in user can read.
+- **What an agent already read.** Closing a conversation stops the next request, not what the agent
+  was given before.
+- **Two sessions you cannot tell apart.** Picking a project folder covers every session of that agent
+  there, including ones you open later.
+- **The agent that answers on its own.** Auto-reply is a separate switch: the agent chosen to answer
+  in a conversation receives its messages whatever "who can see it" says.
 - **A compromised Mac.** Malware with your privileges does not need this server.
 - **A recipient forwarding what the agent sent.** Nothing technical addresses that.
 - **Apple changing the database format.** The decoder is tolerant and returns partial text
@@ -138,6 +189,9 @@ removed — though an audit log that suddenly starts at entry 1 is itself a sign
   `mode = "notify"`, which can send but cannot read any conversation.
 
 ## Reasonable configurations
+
+These files set what may be done. Who can see each conversation is chosen in the app, or with
+`visible_to` ([cookbook](policy-cookbook.md#who-can-see-a-conversation)); without it, nobody can.
 
 **Cautious, and still useful** — the agent can tell you things and nothing else:
 
