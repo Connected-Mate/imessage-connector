@@ -25,7 +25,10 @@ Requirements: macOS 14 or later, a Mac signed in to iMessage, Node.js 22.13 or l
 - It has no server of its own; what your agent does with the messages it reads depends on the agent you use.
 - Until the macOS Automation dialog is answered, send calls block and the tool looks hung: the person has to click Allow.
 
-## Set it up with your agent
+## Download
+[Mac app (.dmg), signed and notarized by Apple](https://github.com/Connected-Mate/imessage-connector/releases/latest/download/iMessage-Connector-macOS.dmg): drag it into Applications, open it, it guides the person.
+
+## Or set it up with your agent
 Paste this to your coding agent: "Install iMessage Connector on this Mac. Follow https://github.com/Connected-Mate/imessage-connector/blob/main/AGENT-SETUP.md exactly: install the app, open it, and stop there. I will choose my conversations myself in the app."
 
 ## Links

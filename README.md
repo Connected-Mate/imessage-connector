@@ -6,11 +6,17 @@ Your coding agent texts you on iMessage — and answers your conversations, in y
 
 ## Install
 
-Copy this prompt into your coding agent (Claude Code, Codex, Cursor, Gemini CLI, Copilot, Windsurf…). It installs the Mac app, opens it and stops. You then choose in the app which agents can see which conversations; until you do, none can:
+**[Download iMessage Connector for Mac](https://github.com/Connected-Mate/imessage-connector/releases/latest/download/iMessage-Connector-macOS.dmg)** (signed and notarized by Apple)
+
+1. Open the file and drag the app into Applications.
+2. Open the app. It guides you through the macOS permissions and connects Claude Code or Codex.
+3. Choose which agent can see which conversation. Until you do, none can.
+
+Needs macOS 14 or later and Node.js 22.13 or later. If Node.js is missing, the app says so and opens the page to get it.
+
+**Rather have your coding agent install it?** Copy this prompt into it. It installs the app, opens it and stops there:
 
 > Install iMessage Connector on this Mac. Follow https://github.com/Connected-Mate/imessage-connector/blob/main/AGENT-SETUP.md exactly: install the app, open it, and stop there. I will choose my conversations myself in the app.
-
-Or install the app yourself (signed and notarized): [download](https://github.com/Connected-Mate/imessage-connector/releases/latest/download/iMessage-Connector-macOS.dmg).
 
 ## Licence
 

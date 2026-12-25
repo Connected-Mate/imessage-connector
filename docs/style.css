@@ -80,6 +80,9 @@ a{color:inherit}
 .thumb{flex:none;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:#1b1b1b;color:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.06) inset}
 .thumb{background:none;box-shadow:none;overflow:hidden}
 .thumb picture,.thumb img{display:block;width:38px;height:38px}
+.pill__app{display:flex;flex-direction:column;gap:5px;min-width:0;font:500 13px/1 var(--ui);color:var(--muted)}
+.pill__app b{font:700 17px/1 var(--ui);letter-spacing:-.01em;color:var(--ink)}
+a.go{text-decoration:none}
 .thumb svg{width:20px;height:20px;fill:currentColor}
 .thumb .mono{font:800 17px/1 var(--ui)}
 .picker{position:relative;min-width:0}
@@ -126,7 +129,7 @@ a{color:inherit}
 .list:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 
 .meta{margin:14px 0 0;text-align:center;font-size:13px;color:var(--muted);line-height:1.6}
-.meta a{color:var(--ink);text-underline-offset:3px;text-decoration-thickness:1px;padding:6px 0}
+.meta a{color:var(--ink);text-underline-offset:3px;text-decoration-thickness:1px;padding:6px 0;white-space:nowrap}
 .meta .dot{margin:0 .45em}
 
 .toast{
